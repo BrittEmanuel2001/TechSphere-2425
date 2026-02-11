@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+	<meta charset="UTF-8">
+	<title th:text="|TechSphere 2025 • #{menu.management}|"></title>
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap" rel="stylesheet">
+	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+	<link rel="stylesheet" th:href="@{/css/style.css}" />
+</head>
+<body>
+	<div th:replace="~{fragments/navigation :: nav}"></div>
+	
+	<section class="top-margin imgBgSection">
+		<div class="container">
+			<p class="notificationText" th:if="${newCapacity}">
+			    <i class="fas fa-info-circle"></i>
+			    <span th:text="#{management.location.notification(${newLocationCode}, ${newCapacity}, #{${change}})}"></span>
+			</p>
+			<!-- Lokalen -->
+			<div class="table-container">
+				<div class="filtercontainer">
+					<h2 th:text="#{management.locations}"></h2>
+						<a href="/management/location/editOrAdd" class="add-btn">
+					    	<i class="fa-solid fa-plus"></i>
+					    </a>
+				</div>
+				<table class="table">
+					<thead>
+						<tr>
+							<th th:text="#{form.code}"></th>
+				            <th th:text="#{form.capacity}"></th>
+				            <th th:text="#{management.actie}"></th>
+				        </tr>
+				    </thead>
+				    <tbody>
+				        <tr th:each="location, iter : ${locationList}">
+				            <td th:text="${location.locationcode}"></td>
+				            <td th:text="${location.capacity}"></td>
+				            <td>
+				                <a th:href="@{/management/location/editOrAdd(id=${location.id})}" class="btn btn-edit">
+				                    <i class="fa-solid fa-pen"></i>
+				                </a>
+				            </td>
+				        </tr>
+				    </tbody>
+				</table>
+			</div>
+		
+			<p class="notificationText" th:if="${newFirstname}">
+			    <i class="fas fa-info-circle"></i>
+			    <span th:text="#{management.speaker.notification(${newFirstname}, ${newLastname}, #{${change}})}"></span>
+			</p>
+			<!-- Sprekers -->
+			<div class="table-container">			    
+				<div class="filtercontainer">
+					<h2 th:text="#{management.speakers}"></h2>
+				    <a href="/management/speaker/editOrAdd" class="add-btn">
+				    	<i class="fa-solid fa-plus"></i>
+				    </a>
+				</div>
+				<table class="table">
+			        <thead>
+			            <tr>
+			                <th th:text="#{form.firstname}"></th>
+			                <th th:text="#{form.lastname}"></th>
+			                <th th:text="#{management.actie}"></th>
+			            </tr>
+			        </thead>
+			        <tbody>
+			            <tr th:each="speaker, iter : ${speakerList}">
+			                <td th:text="${speaker.firstname}"></td>
+			                <td th:text="${speaker.lastname}"></td>
+			                <td>
+			                    <a th:href="@{/management/speaker/editOrAdd(id=${speaker.id})}" class="btn btn-edit">
+			                        <i class="fa-solid fa-pen"></i>
+			                    </a>
+			                </td>
+			            </tr>
+			        </tbody>
+			    </table>
+		    </div>
+		</div>
+	</section>
+	
+	<div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>

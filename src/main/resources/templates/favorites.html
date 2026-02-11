@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+	<meta charset="UTF-8">
+	<title th:text="|TechSphere 2025 • #{menu.favorites}|"></title>
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap" rel="stylesheet">
+	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+	<link rel="stylesheet" th:href="@{/css/style.css}" />
+</head>
+<body>
+	<div th:replace="~{fragments/navigation :: nav}"></div>
+
+	<section class="top-margin">
+		<div class="container">
+			<div class="filtercontainer">
+				<h2 th:text="#{title.myFavorites}"></h2>
+				<div class="filters">
+					<form th:action="@{/favorites}" method="GET">	
+						<select id="eventFilterTopic" name="eventFilterTopic">
+						    <option value="" th:text="#{filter.allTopics}"></option>
+						    <option th:each="topic : ${topics}" 
+						            th:value="${topic}" 
+						            th:text="${topic.topicDisplay}" 
+						            th:selected="${topic == eventFilterTopic}"></option>
+						</select>
+						<select id="eventFilterPrice" name="eventFilterPrice">
+						    <option value="" th:text="#{filter.allPrices}"></option>
+						    <option value="0-20" th:selected="${'0-20' == eventFilterPrice}">&lt; €20</option>
+						    <option value="20-40" th:selected="${'20-40' == eventFilterPrice}">€20 - €40</option>
+						    <option value="40-60" th:selected="${'40-60' == eventFilterPrice}">€40 - €60</option>
+						    <option value="60-80" th:selected="${'60-80' == eventFilterPrice}">€60 - €80</option>
+						    <option value="80-100" th:selected="${'80-100' == eventFilterPrice}">€80 - €100</option>
+						</select>
+			
+						<button type="submit" class="filter-btn">
+			                <i class="fa-solid fa-filter"></i> Filter
+			            </button>
+			            <a href="/favorites" class="remove-filters" th:if="${eventFilterTopic != null or eventFilterPrice != null}">
+						    <i class="fa-solid fa-xmark"></i>
+						</a>
+						<button th:if="${username != null and role == 'role.ADMIN'}" type="button" onclick="" class="add-btn">
+			                <i class="fa-solid fa-plus"></i>
+			            </button>
+					</form>
+				</div>
+			</div>
+			<p th:if="${#lists.isEmpty(eventList)}" th:text="|⚠️ #{noFavoritesFound}|"></p>
+			<div th:replace="~{fragments/eventCards :: div}"></div>
+		</div>
+	</section>
+	
+	<div th:replace="~{fragments/recommendations :: div}"></div>
+	<div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>

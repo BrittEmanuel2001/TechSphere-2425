@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+	<meta charset="UTF-8">
+	<title th:text="|TechSphere 2025 • #{title.editOrAddEvent}|"></title>
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap" rel="stylesheet">
+	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+	<link rel="stylesheet" th:href="@{/css/style.css}" />
+</head>
+<body>
+	<div th:replace="~{fragments/navigation :: nav}"></div>
+	
+	<section class="top-margin" id="bgSection">
+		<div class="container addEvent">
+			<div class="filtercontainer">
+				<h2 th:text="${eventId != 0 && eventId != null && eventId != -1} ? #{title.editEvent} : #{title.addEvent}"></h2>
+				<a href="#" class="filter-btn" th:onclick="window.location.href='/conference'"><span th:text="#{form.annuleer}"></span></a>
+			</div>
+			
+			<form th:action="@{/event/editOrAdd}" 
+				  th:object="${event}"
+				  method="post" 
+				  enctype="multipart/form-data">
+				
+				<div class="form-row">
+				    <div class="form-group span-full">			
+						<label for="name"><span th:text="#{form.eventName}"></span><span class="required">*</span></label>
+						<input type="text" id="name" th:field="*{name}" />
+						<div id="error-container" th:if="${#fields.hasErrors('name')}">
+						    <span th:errorclass="error" th:errors="*{name}"></span>
+						</div>
+					</div>
+				</div>
+					
+				<div class="form-row">
+				    <div class="form-group span-full">	
+						<label for="description" th:text="#{description}"></label>
+						<textarea id="description" th:field="*{description}" rows="6"></textarea>
+						<div id="error-container" th:if="${#fields.hasErrors('description')}">
+							<span  th:errorclass="error" th:errors="*{description}"></span>
+						</div>
+					</div>
+				</div>
+					
+				<div class="form-row">
+				    <div class="form-group">
+				        <label for="topic"><span th:text="#{form.topic}"></span><span class="required">*</span></label>
+				        <select id="topic" th:field="*{topic}">
+				            <option th:each="t : ${topics}"
+				                    th:value="${t}"
+				                    th:text="${t.topicDisplay}">
+				            </option>
+				        </select>
+				    </div>
+				
+				    <div class="form-group">
+				        <label for="price"><span th:text="#{form.price}"></span><span class="required">*</span></label>
+				        <input type="text" id="price" th:field="*{price}" placeholder="0.00" oninput="this.value = this.value.replace(/[^0-9\.]/g, '').replace(/^(\d*\.\d{2}).*/, '$1')"/>
+				    </div>
+				    
+				    <div class="form-group">
+				        <label for="date"><span th:text="#{form.date}"></span><span class="required">*</span></label>
+				        <input type="date" id="date" th:field="*{date}" />
+				    </div>
+				
+				    <div class="form-group">
+				        <label for="time"><span th:text="#{form.time}"></span><span class="required">*</span></label>
+				        <input type="time" id="time" th:field="*{time}"/>
+				    </div>
+				</div>
+				<div id="error-container" th:if="${#fields.hasErrors('date') or #fields.hasErrors('time') or #fields.hasErrors('price')}">
+					<span th:if="${#fields.hasErrors('date')}" th:errorclass="error" th:errors="*{date}"></span>
+					<span th:if="${#fields.hasErrors('time')}" th:errorclass="error" th:errors="*{time}"></span>
+					<span th:if="${#fields.hasErrors('price')}" th:errorclass="error" th:errors="*{price}"></span>
+				</div>
+				
+				<div id="error-container">
+					<label for="image" th:text="#{form.image}"></label>
+					<div th:if="${eventId != 0 and eventId != null and eventId != -1 and event.image != null}">
+				        <img th:src="@{/conference/images/{imageName}(imageName=${eventId})}"
+				             alt="Event Image" />
+				        <p th:text="#{form.currentImage}" class="sideNote"></p>
+				    </div>
+	    			<input type="file" id="image" name="image" accept=".jpg, .jpeg"/>
+				</div>
+					
+				<div class="form-row">
+					<div class="form-group">
+						<label for="speaker1"><span th:text="#{form.speaker}"></span> 1 <span class="required">*</span></label>
+						<select id="speaker1" th:field="*{speakers[0]}">
+						    <option th:each="speaker : ${allSpeakers}"
+						                th:value="${speaker.id}"
+						                th:text="${speaker.toString}">
+						    </option>
+						</select>
+					</div>
+					<div class="form-group">
+						<label for="speaker2"><span th:text="#{form.speaker}"></span> 2</label>
+						<select id="speaker2" th:field="*{speakers[1]}">
+							<option value="">----</option>
+						    <option th:each="speaker : ${allSpeakers}"
+						                th:value="${speaker.id}"
+						                th:text="${speaker.toString}">
+						    </option>
+						</select>
+					</div>
+					<div class="form-group">
+						<label for="speaker3"><span th:text="#{form.speaker}"></span> 3</label>
+						<select id="speaker3" th:field="*{speakers[2]}">
+							<option value="">----</option>
+						    <option th:each="speaker : ${allSpeakers}"
+						                th:value="${speaker.id}"
+						                th:text="${speaker.toString}">
+						    </option>
+						</select>
+					</div>
+					<div class="form-group notYetListed">
+						<a th:href="@{/management/speaker/editOrAdd}" th:text="#{form.addNewSpeaker}"></a>
+					</div>
+				</div>
+				
+				<div id="error-container" th:if="${#fields.hasErrors('speakers')}">
+					<span th:errorclass="error" th:errors="*{speakers}"></span>
+				</div>
+				
+				<div class="form-row">
+					<div class="form-group">
+						<label for="location"><span th:text="#{form.location}"></span><span class="required">*</span></label>
+						<select id="location" th:field="*{location}">
+						    <option th:each="loc : ${allLocations}"
+						                th:value="${loc.id}"
+						                th:text="${loc.locationcode + ' (' + loc.capacity + ')' }">
+						    </option>
+						</select>
+					</div>
+					<div class="form-group">
+						<label for="beamercode" th:text="#{form.beamercode}"></label>
+						<input type="text" id="beamercode" placeholder="0000" th:field="*{beamercode}" />
+					</div>
+					<div class="form-group">
+						<label for="beamercheck" th:text="#{form.beamercheck}"></label>
+						<input type="number" id="beamercheck" th:field="*{beamercheck}" min="0" max="99" step="1" required/>
+					</div>
+					<div class="form-group notYetListed">
+						<a th:href="@{/management/location/editOrAdd}" th:text="#{form.addNewLocation}"></a>
+					</div>
+				</div>
+				
+				<div id="error-container" th:if="${#fields.hasErrors('beamercode') or #fields.hasErrors('beamercheck')}">
+					<span th:if="${#fields.hasErrors('beamercode')}" th:errorclass="error" th:errors="*{beamercode}"></span>
+					<span th:if="${#fields.hasErrors('beamercheck')}" th:errorclass="error" th:errors="*{beamercheck}"></span>
+				</div>
+				
+				<input type="hidden" name="eventId" th:value="${eventId}" />
+			
+				<button type="submit" class="full-width-btn"
+				        th:text="${eventId != 0 && eventId != null && eventId != -1} ? #{title.editEvent} : #{title.addEvent}">
+				</button>
+			</form>
+		</div>
+	</section>
+	
+	<div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>

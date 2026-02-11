@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<footer>
+	<div class="footer-content">
+		<div class="footer-logo-section">
+			<img th:src="@{/images/Logo_techsphere_white.svg}" alt="TechSphere Logo" class="footer-logo">
+	        <p class="footer-tagline" th:text="#{welcome.message}"></p>
+	    </div>
+	
+	    <div class="footer-links">
+	        <div class="footer-column">
+	        	<h4>Links</h4>
+	            <ul>
+	            	<li><a href="/conference" th:classappend="${page == 'home' ? 'active' : ''}" th:text="#{menu.events}"></a></li>
+		        	<li><a href="/favorites" th:if="${username != null and role == 'role.USER'}" th:classappend="${page == 'favorites' ? 'active' : ''}" th:text="#{menu.favorites}"></a></li>
+		        	<li><a href="/management" th:if="${username != null and role == 'role.ADMIN'}" th:classappend="${page == 'management' ? 'active' : ''}" th:text="#{menu.management}"></a></li>
+	            </ul>
+	        </div>
+	
+	        <div class="footer-column">
+	            <h4 th:text="#{FollowUs}"></h4>
+	            <div class="social-icons">
+	                <a href="#"><i class="fa-brands fa-facebook-f"></i></a>
+	                <a href="#"><i class="fa-brands fa-twitter"></i></a>
+	                <a href="#"><i class="fa-brands fa-linkedin-in"></i></a>
+	                <a href="#"><i class="fa-brands fa-instagram"></i></a>
+	            </div>
+	        </div>
+	    </div>
+	</div>
+	
+	<div class="footer-bottom">
+	    <p th:text="|&copy; #{footer.rights}|"></p>
+	</div>
+</footer>
+</html>

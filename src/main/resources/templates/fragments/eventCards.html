@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+	  xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<div class="card-container">
+	<div class="card" th:each="event : ${eventList}">
+		<div class="image-container">
+			<img th:src="@{/conference/images/{imageName}(imageName=${event.id})}" alt="Event image" />
+			<form th:if="${username != null and role == 'role.USER'}" th:action="@{/favorites/favorite}" method="POST">
+				<input type="hidden" name="id" th:value="${event.id}" />
+				<button type="submit" class="favorite-btn" th:disabled="${favoriteEvents.size() >= maxEvents and !favoriteEvents.contains(event)}">
+					<i th:classappend="${favoriteEvents.contains(event) ? 'fa-solid fa-heart' : 'fa-regular fa-heart'}"></i>
+				</button>
+			</form>
+				<form th:if="${username == null}" th:action="@{/favorites/favorite}" method="POST">
+					<input type="hidden" name="id" th:value="${event.id}" />
+					<button type="submit" class="favorite-btn" th:disabled="${favoriteEvents.size() >= maxEvents and !favoriteEvents.contains(event)}">
+						<i th:classappend="${favoriteEvents.contains(event) ? 'fa-solid fa-heart' : 'fa-regular fa-heart'}"></i>
+					</button>
+				</form>
+			<div class="price-badge" th:text="|€ ${event.price}|"></div>
+		</div>
+		<div class="card-content">
+			<div class="event-date">
+				<p th:with="df=#{date.month.format.pattern}"
+				   class="event-month"
+				   th:text="${#temporals.format(event.date, df)}"></p>
+				<p class="event-day" th:text="${event.date.getDayOfMonth()}"></p>    
+			</div>
+		<div>
+			<p th:with="tf=#{time.format.pattern}" 
+			   class="event-time" 
+			   th:text="${#temporals.format(event.time, tf)}"></p>
+			<h3 th:text="${event.name}"></h3>
+			<p th:text="${event.shortDescription}"></p>
+			<p th:text="${event.topic.topicEmojiDisplay}" class="chip"></p>
+			<p class="chipLocation">
+				<i class="fa-solid fa-location-dot"></i>
+				<span th:text="${event.location.locationcode}"></span>
+			</p>
+			<p th:if="${event.speakers != null && !event.speakers.isEmpty()}">
+				<span th:each="speaker, iterStat : ${event.speakers}" class="speaker-name">
+					<span th:text="${speaker.toString()}"></span><span th:if="${!iterStat.last}"> • </span>
+				</span>
+			</p>
+			</div>
+		</div>
+		<a th:href="@{/event/{id}(id=${event.id})}" class="card-link"></a>
+	</div>
+</div>
+
+</html>

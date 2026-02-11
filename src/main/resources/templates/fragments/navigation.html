@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<nav>
+	<div class="nav-wrapper">
+		<div>
+			<a href="/conference">
+				<img th:src="@{/images/Logo_techsphere_white.svg}" alt="TechSphere Logo">
+			</a>
+		</div>
+		<div>
+			<ul>
+		        <li><a href="/conference" th:classappend="${page == 'home' ? 'active' : ''}" th:text="#{menu.events}"></a></li>
+		        <li><a href="/favorites" th:if="${username != null and role == 'role.USER'}" th:classappend="${page == 'favorites' ? 'active' : ''}" th:text="#{menu.favorites}"></a></li>
+		        <li><a href="/management" th:if="${username != null and role == 'role.ADMIN'}" th:classappend="${page == 'management' ? 'active' : ''}" th:text="#{menu.management}"></a></li>
+		    </ul>
+		    <div class="flag-select">
+		    	<img src="/images/flags/nl.svg" alt="Nederlands" class="flag" th:if="${#locale.language == 'nl'}"/>
+				<img src="/images/flags/en.svg" alt="English" class="flag" th:if="${#locale.language == 'en'}"/>
+				<form method="get" th:action="@{${request}}">
+			        <select name="lang" onchange="this.form.submit()" class="language-select">
+			            <option value="nl" th:selected="${#locale.language == 'nl'}" class="hide-text">NL</option>
+			            <option value="en" th:selected="${#locale.language == 'en'}" class="hide-text">EN</option>
+			        </select>
+			        <input type="hidden" name="id" th:value="${eventId}" th:if="${eventId != null}" />
+					<input type="hidden" name="id" th:value="${speakerId}" th:if="${speakerId != null}" />
+			    </form>
+			</div>
+			<div th:if="${username == null}">
+				<button class="login-btn" onclick="window.location.href='/login'">Log in</button>
+			</div>
+			<div class="user-info" th:if="${username != null}">
+				<p>
+					<span class="welcome-text" th:text="#{welcome}"></span> <br>
+					<span class="username-text" th:text="${username}"></span> <br>
+					<span class="role-text" th:text="#{${username != null ? role : ''}}"></span>
+				</p>
+			</div>
+			
+			<form th:action="@{/logout}" method="post" th:if="${username != null}">
+				<button class="logout-btn" value="Logout"><i class="fas fa-sign-out"></i></button>
+				<input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+			</form>
+			
+		</div>
+	</div>
+</nav>
+
+</html>

@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="|error - #{oops.alreadyBooked}|"></title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+	<link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap" rel="stylesheet">
+	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+	<link rel="stylesheet" th:href="@{/css/style.css}" />
+</head>
+<body>
+	<div class="heroWelcome errorContainer">
+	    <h2>Error</h2>
+	    <p th:text="#{oops.alreadyBooked}"></p>
+	    <h3 th:text="#{oops.alreadyBooked.message(
+		    ${exception.name},
+		    ${#temporals.format(exception.date, 'dd-MM-yyyy')},
+		    ${#temporals.format(exception.time, 'HH:mm')},
+		    ${exception.location.getLocationcode}
+		)}"></h3>
+	    <button th:text="#{button.backHome}" class="outline-btn" onclick="window.location.href='/conference';"></button>
+	</div>
+    
+	<div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+	<meta charset="UTF-8">
+	<title th:text="|TechSphere 2025 - ${event.name}|"></title>
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap" rel="stylesheet">
+	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+	<link rel="stylesheet" th:href="@{/css/style.css}" />
+</head>
+<body>
+	<div th:replace="~{fragments/navigation :: nav}"></div>
+	
+	<div class="eventHero"
+		 th:style="'background-image: url(' + @{/conference/images/{imageName}(imageName=${event.id})} + ');'">
+		<div class="flex-container">
+		    <div class="eventHero-left">
+		    	<a href="#" class="back-button" th:data-role="${role}" 
+   				   th:onclick="|if (this.dataset.role == 'role.ADMIN') { window.location.href='/conference'; } else { window.history.back(); }|">
+				    <i class="fas fa-arrow-left"></i> <span th:text="#{back}"></span>
+				</a>
+				<div>
+					<h2 th:text="${event.name}"></h2>
+			    	<form th:if="${username != null and role == 'role.USER'}" 
+			    		  th:action="@{/favorites/favorite}" 
+			    		  method="POST">
+						<input type="hidden" name="id" th:value="${event.id}" />
+						<button type="submit" class="favorite-btn" th:disabled="${favoriteEvents.size() >= maxEvents and !favoriteEvents.contains(event)}">
+							<i th:classappend="${favoriteEvents.contains(event) ? 'fa-solid fa-heart' : 'fa-regular fa-heart'}"></i>
+						</button>
+					</form>
+					<form th:if="${username == null}" 
+			    		  th:action="@{/favorites/favorite}" 
+			    		  method="POST">
+						<input type="hidden" name="id" th:value="${event.id}" />
+						<button type="submit" class="favorite-btn" th:disabled="${favoriteEvents.size() >= maxEvents and !favoriteEvents.contains(event)}">
+							<i th:classappend="${favoriteEvents.contains(event) ? 'fa-solid fa-heart' : 'fa-regular fa-heart'}"></i>
+						</button>
+					</form>
+					<a th:if="${username != null and role == 'role.ADMIN'}"
+					   th:href="@{/event/editOrAdd(id=${event.id})}"
+					   class="edit-btn">
+						<i class="fa-solid fa-pen"></i>
+					</a>
+				</div>
+		        <p th:if="${event.speakers != null && !event.speakers.isEmpty()}" class="speaker-name">
+		        	<span th:text=#{by}></span>
+					<span th:each="speaker, iterStat : ${event.speakers}">
+						<span th:text="${speaker.toString()}"></span><span th:if="${!iterStat.last}"> • </span>
+					</span>
+				</p>
+				<p th:text="${event.topic.topicEmojiDisplay}" class="chip"></p>
+		    </div>
+	    </div>
+	</div>
+
+	<section>
+		<div class="flex-container">
+			<div class="flex-container-left">
+				<h2 th:text="#{description}"></h2>
+				<p th:if="${event.description != null and event.description != ''}" th:text="${event.description}"></p>
+				<p th:unless="${event.description != null and event.description != ''}" th:text="#{description.placeholder}"></p>
+				<p th:if="${event.speakers != null && !event.speakers.isEmpty()}" class="speaker-name">
+					<strong><span th:text="|#{speaker}(s): |"></span></strong>
+					<span th:each="speaker, iterStat : ${event.speakers}">
+						<span th:text="${speaker.toString()}"></span><span th:if="${!iterStat.last}">, </span>
+					</span>
+				</p>
+			</div>
+			<div class="flex-container-right">
+				<div class="info-box">
+			        <p th:with="df=#{date.format.pattern}"><i class="fa-solid fa-calendar"></i> <span th:text="${#temporals.format(event.date, df)}"></span></p>
+			        <p th:with="tf=#{time.format.pattern}"><i class="fa-solid fa-clock"></i> <span th:text="${#temporals.format(event.time, tf)}"></span></p>
+			        <hr>
+			        <p><i class="fa-solid fa-location-dot"></i> <span th:text="${event.location.locationcode}"></span></p>
+			        <p><span th:text="|#{max.cap}: |"></span> <span th:text="${event.location.capacity}"></span></p>
+			        <hr>
+			        <p><span th:text="|€ ${event.price}|"></span></p>
+			        <button type="submit" class="full-width-btn" th:text="#{tickets.button}"></button>
+			    </div>
+		    </div>
+		</div>
+	</section>
+	
+	<div th:replace="~{fragments/recommendations :: div}"></div>
+	<div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>
